@@ -2,19 +2,13 @@ import '../../domain/entities/dikr_log.dart';
 
 /// Model representing a reading log for a specific Zekr.
 class DikrLogModel extends DikrLog {
-  DikrLogModel({
-    required String id,
-    required String dikrId,
-    required int count,
-    required int durationInSeconds,
-    required DateTime timestamp,
-  }) : super(
-          id: id,
-          dikrId: dikrId,
-          count: count,
-          durationInSeconds: durationInSeconds,
-          timestamp: timestamp,
-        );
+  const DikrLogModel({
+    required super.id,
+    required super.dikrId,
+    required super.count,
+    required super.durationInSeconds,
+    required super.timestamp,
+  });
 
   /// Creates a model from a domain entity.
   factory DikrLogModel.fromEntity(DikrLog entity) {
@@ -35,6 +29,20 @@ class DikrLogModel extends DikrLog {
       count: count,
       durationInSeconds: durationInSeconds,
       timestamp: timestamp,
+    );
+  }
+
+  /// Creates a model from a Map (e.g., from a database or JSON).
+  factory DikrLogModel.fromMap(Map<String, dynamic> map) {
+    return DikrLogModel(
+      id: map['id'] as String,
+      dikrId: map['dikrId'] as String,
+      count: map['count'] as int,
+      durationInSeconds:
+          map['durationInSeconds'] != null
+              ? (map['durationInSeconds'] as int)
+              : 0,
+      timestamp: DateTime.parse(map['timestamp'] as String),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:my_adkar/features/adkar/presentation/bloc/analytics_bloc.dart';
 
 import 'features/adkar/data/datasources/asset_data_source.dart';
 import 'features/adkar/data/datasources/hive_data_source.dart';
@@ -19,7 +20,9 @@ final GetIt getIt = GetIt.instance;
 void setupLocator() {
   // Register data sources.
   getIt.registerLazySingleton<AssetDataSource>(
-    () => AssetDataSource(() async => await rootBundle.loadString('assets/adkars.json')),
+    () => AssetDataSource(
+      () async => await rootBundle.loadString('assets/adkars.json'),
+    ),
   );
   getIt.registerLazySingleton<HiveDataSource>(() {
     final userBox = Hive.box('userAdkarsBox');
@@ -35,8 +38,10 @@ void setupLocator() {
   );
   // Register blocs.
   getIt.registerFactory(() => ZekrListBloc(getIt<ZekrRepository>()));
-  getIt.registerFactory(() => ZekrDetailBloc(
-        progressRepository: getIt<ProgressRepository>(),
-      ));
+  getIt.registerFactory(
+    () => ZekrDetailBloc(progressRepository: getIt<ProgressRepository>()),
+  );
   getIt.registerFactory(() => ProgressBloc(getIt<ProgressRepository>()));
+
+  getIt.registerFactory(() => AnalyticsBloc(getIt<ProgressRepository>()));
 }

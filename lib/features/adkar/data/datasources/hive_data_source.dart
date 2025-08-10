@@ -57,15 +57,28 @@ class HiveDataSource {
     for (final dynamic value in dikrLogsBox.values) {
       final map = Map<String, dynamic>.from(value as Map);
       if (map['dikrId'] == dikrId) {
-        logs.add(DikrLogModel(
-          id: map['id'] as String,
-          dikrId: map['dikrId'] as String,
-          count: map['count'] as int,
-          durationInSeconds: map['duration'] as int,
-          timestamp: DateTime.parse(map['timestamp'] as String),
-        ));
+        logs.add(
+          DikrLogModel(
+            id: map['id'] as String,
+            dikrId: map['dikrId'] as String,
+            count: map['count'] as int,
+            durationInSeconds: map['duration'] as int,
+            timestamp: DateTime.parse(map['timestamp'] as String),
+          ),
+        );
       }
     }
     return logs;
+  }
+
+  Future<List<DikrLogModel>> getLogsInRange(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final items = dikrLogsBox.values.cast<Map>().toList();
+    return items
+        .map((m) => DikrLogModel.fromMap(Map<String, dynamic>.from(m)))
+        .where((e) => !e.timestamp.isBefore(start) && !e.timestamp.isAfter(end))
+        .toList();
   }
 }

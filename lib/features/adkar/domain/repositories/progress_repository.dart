@@ -7,4 +7,6 @@ abstract class ProgressRepository {
 
   /// Retrieves all reading logs for a specific Zekr ID.
   Future<List<DikrLog>> getLogsForDikr(String dikrId);
+
+  Future<List<DikrLog>> getLogsInRange(DateTime start, DateTime end);
 }
