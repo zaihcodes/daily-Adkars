@@ -28,16 +28,54 @@ class _HomePageBody extends StatefulWidget {
   State<_HomePageBody> createState() => _HomePageBodyState();
 }
 
-class _HomePageBodyState extends State<_HomePageBody> {
+// ...existing code...
+class _HomePageBodyState extends State<_HomePageBody>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
+  late AnimationController _animationController;
+  late CurvedAnimation _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    );
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Daily Adkars'), centerTitle: true),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Theme.of(context).colorScheme.secondary,
-        child: const Icon(Icons.add),
+      backgroundColor: theme.colorScheme.surface,
+      appBar: AppBar(
+        title: const Text('Daily Adkars'),
+        centerTitle: true,
+        elevation: 8,
+        shadowColor: theme.colorScheme.primary.withOpacity(0.2),
+        backgroundColor: theme.colorScheme.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: theme.colorScheme.primary,
+        icon: const Icon(Icons.add, size: 28),
+        label: const Text('Add Zekr'),
+        elevation: 8,
         onPressed: () async {
           final result = await Navigator.push<Zekr?>(
             context,
@@ -48,109 +86,162 @@ class _HomePageBodyState extends State<_HomePageBody> {
           }
         },
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Search Adkars',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon:
-                    _searchController.text.isNotEmpty
-                        ? IconButton(
-                          icon: const Icon(Icons.close),
-                          onPressed: () {
-                            _searchController.clear();
-                            context.read<ZekrListBloc>().add(LoadZekrs());
-                            setState(() {});
-                          },
-                        )
-                        : null,
-              ),
-              onChanged: (value) {
-                setState(() {});
-                if (value.isEmpty) {
-                  context.read<ZekrListBloc>().add(LoadZekrs());
-                } else {
-                  context.read<ZekrListBloc>().add(SearchZekrs(value));
-                }
-              },
-            ),
-          ),
-          Expanded(
-            child: BlocBuilder<ZekrListBloc, ZekrListState>(
-              builder: (context, state) {
-                if (state is ZekrListLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (state is ZekrListError) {
-                  return Center(child: Text(state.message));
-                }
-                if (state is ZekrListLoaded) {
-                  final zekrs = state.zekrs;
-                  if (zekrs.isEmpty) {
-                    return const Center(child: Text('No Adkars found.'));
-                  }
-                  return ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+      body: FadeTransition(
+        opacity: _fadeAnimation,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+              child: Material(
+                elevation: 6,
+                borderRadius: BorderRadius.circular(16),
+                shadowColor: theme.colorScheme.primary.withOpacity(0.08),
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: 'Search Adkars',
+                    prefixIcon: const Icon(Icons.search, size: 26),
+                    suffixIcon:
+                        _searchController.text.isNotEmpty
+                            ? IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () {
+                                _searchController.clear();
+                                context.read<ZekrListBloc>().add(LoadZekrs());
+                                setState(() {});
+                              },
+                            )
+                            : null,
+                    filled: true,
+                    fillColor: theme.colorScheme.surface,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
                     ),
-                    itemCount: zekrs.length,
-                    itemBuilder: (context, index) {
-                      final zekr = zekrs[index];
-                      return Card(
-                        margin: const EdgeInsets.symmetric(vertical: 6),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        elevation: 2,
-                        child: ListTile(
-                          title: Text(
-                            zekr.zekrText,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          subtitle: Text(
-                            zekr.description,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          trailing:
-                              zekr.isCustom
-                                  ? IconButton(
-                                    icon: const FaIcon(
-                                      FontAwesomeIcons.trash,
-                                      color: Colors.red,
-                                    ),
-                                    onPressed: () {
-                                      context.read<ZekrListBloc>().add(
-                                        DeleteZekrEvent(zekr.id),
-                                      );
-                                    },
-                                  )
-                                  : null,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ZekrDetailPage(zekr: zekr),
+                  ),
+                  style: theme.textTheme.bodyLarge,
+                  onChanged: (value) {
+                    setState(() {});
+                    if (value.isEmpty) {
+                      context.read<ZekrListBloc>().add(LoadZekrs());
+                    } else {
+                      context.read<ZekrListBloc>().add(SearchZekrs(value));
+                    }
+                  },
+                ),
+              ),
+            ),
+            Expanded(
+              child: BlocBuilder<ZekrListBloc, ZekrListState>(
+                builder: (context, state) {
+                  if (state is ZekrListLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (state is ZekrListError) {
+                    return Center(child: Text(state.message));
+                  }
+                  if (state is ZekrListLoaded) {
+                    final zekrs = state.zekrs;
+                    if (zekrs.isEmpty) {
+                      return const Center(child: Text('No Adkars found.'));
+                    }
+                    return ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      itemCount: zekrs.length,
+                      itemBuilder: (context, index) {
+                        final zekr = zekrs[index];
+                        return TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0, end: 1),
+                          duration: Duration(milliseconds: 350 + index * 60),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, value, child) {
+                            return Opacity(
+                              opacity: value,
+                              child: Transform.translate(
+                                offset: Offset(0, (1 - value) * 30),
+                                child: child,
                               ),
                             );
                           },
-                        ),
-                      );
-                    },
-                  );
-                }
-                return const SizedBox.shrink();
-              },
+                          child: Card(
+                            margin: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 4,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            elevation: 10,
+                            shadowColor: theme.colorScheme.primary.withOpacity(
+                              0.12,
+                            ),
+                            color: theme.colorScheme.surface,
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 14,
+                              ),
+                              title: Text(
+                                zekr.zekrText,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 6.0),
+                                child: Text(
+                                  zekr.description,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.7),
+                                  ),
+                                ),
+                              ),
+                              trailing:
+                                  zekr.isCustom
+                                      ? IconButton(
+                                        icon: const FaIcon(
+                                          FontAwesomeIcons.trash,
+                                          color: Colors.redAccent,
+                                          size: 22,
+                                        ),
+                                        tooltip: 'Delete',
+                                        onPressed: () {
+                                          context.read<ZekrListBloc>().add(
+                                            DeleteZekrEvent(zekr.id),
+                                          );
+                                        },
+                                      )
+                                      : null,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ZekrDetailPage(zekr: zekr),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
