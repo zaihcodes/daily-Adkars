@@ -1,16 +1,37 @@
 # my_adkar
 
-A new Flutter project.
+A modern Flutter app for tracking and practicing daily Adkars (remembrances).  
+Easily add, review, and track your zikr progress with a beautiful and elegant interface.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Add and manage your own Adkars
+- Track daily zikr counts and progress
+- Elegant, modern UI with light and dark themes
+- Animated transitions and smooth user experience
 
-A few resources to get you started if this is your first Flutter project:
+## Tools & Technologies
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- **Flutter** (cross-platform mobile framework)
+- **Dart** (programming language)
+- **flutter_bloc** (state management)
+- **Google Fonts** (typography)
+- **Font Awesome Flutter** (icons)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Screenshots
+
+### Light Theme
+
+| ![Light 1](screenshots/Screenshot_1_light.png) | ![Light 2](screenshots/Screenshot_2_light.png) |
+|:--:|:--:|
+| ![Light 3](screenshots/Screenshot_3_light.png) | ![Light 4](screenshots/Screenshot_4_light.png) |
+
+### Dark Theme
+
+| ![Dark 1](screenshots/Screenshot_1_dark.png) | ![Dark 2](screenshots/Screenshot_2_dark.png) |
+|:--:|:--:|
+| ![Dark 3](screenshots/Screenshot_3_dark.png) | ![Dark 4](screenshots/Screenshot_4_dark.png) |
+
+---
+
+For more info, see the [Flutter documentation](https://docs.flutter.dev/).
