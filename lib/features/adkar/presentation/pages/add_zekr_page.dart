@@ -12,138 +12,207 @@ class AddZekrPage extends StatefulWidget {
   State<AddZekrPage> createState() => _AddZekrPageState();
 }
 
-class _AddZekrPageState extends State<AddZekrPage> {
+class _AddZekrPageState extends State<AddZekrPage>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _zekrController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _referenceController = TextEditingController();
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    _zekrController.dispose();
+    _descriptionController.dispose();
+    _referenceController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('Add Zekr'),
-        centerTitle: true,
-        elevation: 8,
-        backgroundColor: theme.colorScheme.surface,
-        shadowColor: theme.colorScheme.primary.withOpacity(0.12),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
+        title: Text(
+          'Add Custom Zekr',
+          style: GoogleFonts.amiri(fontWeight: FontWeight.bold, fontSize: 24),
         ),
+        centerTitle: true,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeInOut,
-          child: Material(
-            elevation: 10,
-            borderRadius: BorderRadius.circular(20),
-            color: theme.colorScheme.surface,
-            shadowColor: theme.colorScheme.primary.withOpacity(0.10),
-            child: Padding(
-              padding: const EdgeInsets.all(22.0),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Enter your custom Zekr',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
+      body: Stack(
+        children: [
+          // Subtle background gradient for elegance
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  theme.scaffoldBackgroundColor.withOpacity(0.8),
+                  theme.scaffoldBackgroundColor,
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.all(24.0),
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 6,
+                  shadowColor: Colors.black.withOpacity(0.1),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Craft Your Custom Zekr',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.amiri(
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Add a personal touch to your daily remembrances',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.amiri(
+                              fontSize: 16,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          const SizedBox(height: 32),
+                          _buildTextField(
+                            controller: _zekrController,
+                            label: 'Zekr Text',
+                            maxLines: 4,
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Please enter the Zekr text';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 24),
+                          _buildTextField(
+                            controller: _descriptionController,
+                            label: 'Description',
+                            maxLines: 2,
+                          ),
+                          const SizedBox(height: 24),
+                          _buildTextField(
+                            controller: _referenceController,
+                            label: 'Reference (Optional)',
+                            maxLines: 1,
+                          ),
+                          const SizedBox(height: 40),
+                          ElevatedButton(
+                            onPressed: () {
+                              if (_formKey.currentState!.validate()) {
+                                final newZekr = Zekr(
+                                  id: const Uuid().v4(),
+                                  description: _descriptionController.text,
+                                  reference: _referenceController.text,
+                                  zekrText: _zekrController.text,
+                                  isCustom: true,
+                                );
+                                Navigator.pop(context, newZekr);
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              backgroundColor: theme.colorScheme.primary,
+                              elevation: 4,
+                            ),
+                            child: Text(
+                              'Add Zekr',
+                              style: GoogleFonts.amiri(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    TextFormField(
-                      controller: _zekrController,
-                      decoration: InputDecoration(
-                        labelText: 'Zekr',
-                        filled: true,
-                        fillColor: theme.colorScheme.primary.withOpacity(0.04),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
-                        ),
-                        prefixIcon: const Icon(Icons.edit_note_rounded),
-                      ),
-                      maxLines: 4,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter the Zekr';
-                        }
-                        return null;
-                      },
-                      style: theme.textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _descriptionController,
-                      decoration: InputDecoration(
-                        labelText: 'Description',
-                        filled: true,
-                        fillColor: theme.colorScheme.primary.withOpacity(0.03),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
-                        ),
-                        prefixIcon: const Icon(Icons.description_outlined),
-                      ),
-                      style: theme.textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _referenceController,
-                      decoration: InputDecoration(
-                        labelText: 'Reference',
-                        filled: true,
-                        fillColor: theme.colorScheme.primary.withOpacity(0.03),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
-                        ),
-                        prefixIcon: const Icon(Icons.bookmark_border),
-                      ),
-                      style: theme.textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 28),
-                    ElevatedButton.icon(
-                      icon: const Icon(Icons.add_circle_outline),
-                      style: ElevatedButton.styleFrom(
-                        elevation: 6,
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: theme.colorScheme.onPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        textStyle: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          final newZekr = Zekr(
-                            id: const Uuid().v4(),
-                            description: _descriptionController.text,
-                            reference: _referenceController.text,
-                            zekrText: _zekrController.text,
-                            isCustom: true,
-                          );
-                          Navigator.pop(context, newZekr);
-                        }
-                      },
-                      label: const Text('Add Zekr'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    int maxLines = 1,
+    String? Function(String?)? validator,
+  }) {
+    return TextFormField(
+      controller: controller,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: GoogleFonts.amiri(color: Colors.grey[700]),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: Colors.grey[300]!),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: Colors.grey[300]!),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.primary,
+            width: 2,
+          ),
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
         ),
       ),
+      maxLines: maxLines,
+      style: GoogleFonts.amiri(fontSize: 16),
+      validator: validator,
     );
   }
 }
