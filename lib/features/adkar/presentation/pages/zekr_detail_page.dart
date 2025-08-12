@@ -100,11 +100,11 @@ class _ZekrDetailViewState extends State<_ZekrDetailView>
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(
-          widget.zekr.description,
+          'Zekr Detail',
           style: GoogleFonts.amiri(fontWeight: FontWeight.bold, fontSize: 22),
         ),
         centerTitle: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: theme.colorScheme.primary,
         elevation: 0,
       ),
       body: Stack(
@@ -131,35 +131,82 @@ class _ZekrDetailViewState extends State<_ZekrDetailView>
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 80, 16, 16),
-                      child: Hero(
-                        tag: 'zekr_card_${widget.zekr.id}',
-                        child: Material(
-                          elevation: 4,
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            padding: const EdgeInsets.all(24),
-                            decoration: BoxDecoration(
+                      child: Column(
+                        children: [
+                          SizedBox(height: 20),
+                          Hero(
+                            tag: 'zekr_card_${widget.zekr.id}',
+                            child: Material(
+                              elevation: 4,
                               borderRadius: BorderRadius.circular(20),
-                              gradient: LinearGradient(
-                                colors: [
-                                  theme.cardColor,
-                                  theme.cardColor.withOpacity(0.7),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                            ),
-                            child: Text(
-                              widget.zekr.zekrText,
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.amiri(
-                                fontSize: 24,
-                                height: 1.6,
-                                fontWeight: FontWeight.w600,
+                              child: Container(
+                                padding: const EdgeInsets.all(24),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      theme.cardColor,
+                                      theme.cardColor.withOpacity(0.7),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                ),
+                                child: Text(
+                                  widget.zekr.zekrText,
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.amiri(
+                                    fontSize: 24,
+                                    height: 1.6,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 12),
+                          ExpansionTile(
+                            tilePadding: EdgeInsets.zero,
+                            title: Text(
+                              widget.zekr.description.length > 30
+                                  ? '${widget.zekr.description.substring(0, 30)}...'
+                                  : widget.zekr.description,
+                              textDirection: TextDirection.rtl,
+                              style: GoogleFonts.amiri(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: Colors.grey[700],
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                10.0,
+                              ), // Adjust radius as needed
+                              side: BorderSide(
+                                color:
+                                    theme.colorScheme.secondary, // Border color
+                                width: 0.5, // Border width
+                              ),
+                            ),
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8.0,
+                                ),
+                                child: Text(
+                                  widget.zekr.description,
+                                  style: GoogleFonts.amiri(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
