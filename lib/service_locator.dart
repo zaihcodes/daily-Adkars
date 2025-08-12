@@ -1,7 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:my_adkar/features/adkar/presentation/bloc/analytics_bloc.dart';
 
 import 'features/adkar/data/datasources/asset_data_source.dart';
 import 'features/adkar/data/datasources/hive_data_source.dart';
@@ -9,9 +8,12 @@ import 'features/adkar/data/repositories/zekr_repository_impl.dart';
 import 'features/adkar/data/repositories/progress_repository_impl.dart';
 import 'features/adkar/domain/repositories/zekr_repository.dart';
 import 'features/adkar/domain/repositories/progress_repository.dart';
-import 'features/adkar/presentation/bloc/zekr_list_bloc.dart';
-import 'features/adkar/presentation/bloc/zekr_detail_bloc.dart';
-import 'features/adkar/presentation/bloc/progress_bloc.dart';
+import 'features/adkar/presentation/bloc/zekr_list/zekr_list_bloc.dart';
+import 'features/adkar/presentation/bloc/zekr_detail/zekr_detail_bloc.dart';
+import 'features/adkar/presentation/bloc/progress/progress_bloc.dart';
+import 'features/adkar/presentation/bloc/alanytics/analytics_bloc.dart';
+
+import 'theme_cubit.dart';
 
 /// Global service locator instance.
 final GetIt getIt = GetIt.instance;
@@ -43,5 +45,9 @@ void setupLocator() {
   );
   getIt.registerFactory(() => ProgressBloc(getIt<ProgressRepository>()));
 
+  // Register the analytics bloc used on the analytics screen.
   getIt.registerFactory(() => AnalyticsBloc(getIt<ProgressRepository>()));
+
+  // Register the theme cubit as a singleton so the same instance is shared across widgets.
+  getIt.registerSingleton<ThemeCubit>(ThemeCubit());
 }
