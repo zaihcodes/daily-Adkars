@@ -95,10 +95,10 @@ class _HomePageBodyState extends State<_HomePageBody> {
                 fit: StackFit.expand,
                 children: [
                   // Parallax background image
-                  // ParallaxImage(
-                  //   image: const AssetImage('assets/home_header.png'),
-                  //   extent: 300.0,
-                  // ),
+                  ParallaxImage(
+                    image: const AssetImage('assets/home_header.jpg'),
+                    extent: 300.0,
+                  ),
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
