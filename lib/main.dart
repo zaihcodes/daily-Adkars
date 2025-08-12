@@ -1,35 +1,41 @@
-// lib/main.dart (replace build method)
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:my_adkar/app_shell.dart';
 import 'service_locator.dart' as di;
-import 'app_shell.dart';
+import 'features/adkar/presentation/pages/home_page.dart';
+import 'theme_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+/// Entry point of the application.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Initialize Hive and open required boxes.
   await Hive.initFlutter();
   await Hive.openBox('userAdkarsBox');
   await Hive.openBox('dikrLogsBox');
+  // Setup dependency injection.
   di.setupLocator();
   runApp(const AdkarApp());
 }
 
+/// Root widget of the app.
 class AdkarApp extends StatelessWidget {
   const AdkarApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-    final base = ThemeData(
-      useMaterial3: true,
-      colorSchemeSeed: const Color(0xFF00796B),
-    );
-    return MaterialApp(
-      title: 'Daily Adkar',
-      theme: base.copyWith(
-        textTheme: GoogleFonts.nunitoTextTheme(base.textTheme),
-        scaffoldBackgroundColor: const Color(0xFFF7FAF8),
-        appBarTheme: const AppBarTheme(centerTitle: true),
+    return BlocProvider.value(
+      value: di.getIt<ThemeCubit>(),
+      child: BlocBuilder<ThemeCubit, ThemeData>(
+        builder: (context, theme) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'Daily Adkar Tracker',
+            theme: theme,
+            home: AppShell(),
+          );
+        },
       ),
-      home: const AppShell(),
     );
   }
 }
