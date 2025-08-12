@@ -54,7 +54,7 @@ class _AddZekrPageState extends State<AddZekrPage>
           style: GoogleFonts.amiri(fontWeight: FontWeight.bold, fontSize: 24),
         ),
         centerTitle: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: theme.colorScheme.primary,
         elevation: 0,
       ),
       body: Stack(

@@ -72,7 +72,7 @@ class _AnalyticsViewState extends State<_AnalyticsView>
           'Analytics',
           style: GoogleFonts.amiri(fontWeight: FontWeight.bold, fontSize: 24),
         ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: theme.colorScheme.primary,
         elevation: 0,
       ),
       body: Stack(

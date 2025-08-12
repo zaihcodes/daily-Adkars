@@ -329,6 +329,7 @@ class _ZekrDetailViewState extends State<_ZekrDetailView>
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30),
                           ),
+                          backgroundColor: theme.colorScheme.primary,
                         ),
                       ),
                     ),
